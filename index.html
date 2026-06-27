@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  우리 아들의 공룡 백과사전  🦕  (공룡 44마리 + 직접 추가 기능)
+  - 더블클릭하면 바로 열려요. (인터넷에 연결되어 있으면 공룡 그림이 보여요)
+  - 공룡을 더 넣고 싶으면 위쪽 메뉴의 [➕ 공룡 추가]를 누르세요.
+    (메모장 편집 없이 사이트 안에서 바로 추가/삭제됩니다. 컴퓨터에 저장돼요.)
+  - 제목(아이 이름)을 바꾸려면 아래 <h1> 글자를 고치세요.
+  ============================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦕 우리 아들의 공룡 백과사전</title>
+<style>
+  :root{
+    --green:#2e9e5b; --green-dark:#1c6e3e; --leaf:#eafaf0;
+    --sky:#5b8def; --sun:#f7b733; --berry:#e8546b; --ink:#1f2d25;
+    --card:#ffffff; --shadow:0 6px 18px rgba(30,60,40,.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'굴림','Gulim','맑은 고딕','Malgun Gothic',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #d9f3e2 0, transparent 40%),
+      radial-gradient(circle at 88% 4%, #fdeecb 0, transparent 35%),
+      linear-gradient(180deg,#f3fbf6 0%, #eef7ff 100%);
+    min-height:100vh; font-size:17px; line-height:1.6;
+  }
+  h1,h2,h3,h4{font-weight:bold; margin:0;}
+  /* ---------- Header ---------- */
+  header{text-align:center; padding:24px 16px 12px;}
+  header h1{font-size:clamp(26px,5.5vw,42px); color:var(--green-dark);
+    text-shadow:1px 1px 0 #fff, 3px 3px 0 rgba(46,158,91,.15);}
+  header p{margin:6px 0 0; color:#4c6b58; font-size:16px;}
+  /* ---------- Nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; gap:7px; flex-wrap:wrap; justify-content:center;
+    padding:9px; margin:8px auto 0; max-width:980px;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(6px);
+    border-radius:0 0 18px 18px;
+  }
+  nav button{
+    font-family:inherit; font-weight:bold; font-size:16px; cursor:pointer; touch-action:manipulation;
+    border:none; border-radius:13px; padding:11px 16px; color:#2c4a39;
+    background:#dff0e6; transition:.15s; box-shadow:0 2px 0 #c4e3d0;
+  }
+  nav button:hover{transform:translateY(-2px);}
+  nav button.active{background:var(--green); color:#fff; box-shadow:0 3px 0 var(--green-dark);}
+  main{max-width:1060px; margin:0 auto; padding:18px 16px 60px;}
+  .view{display:none; animation:fade .3s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);}to{opacity:1;}}
+  /* ---------- 오늘의 공룡 ---------- */
+  .today{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    background:linear-gradient(120deg,#fff6e0,#e9f7ee);
+    border:3px dashed var(--sun); border-radius:22px; padding:14px 18px; margin-bottom:20px;
+  }
+  .today .pic{width:170px; height:120px; border-radius:14px; overflow:hidden; background:#eef6f0; flex:none;}
+  .today .pic img{width:100%; height:100%; object-fit:contain;}
+  .today .t-txt{flex:1; min-width:210px;}
+  .today .badge-today{display:inline-block; background:var(--sun); color:#5a3d00;
+    font-weight:bold; padding:3px 12px; border-radius:20px; font-size:14px;}
+  .today h3{margin:6px 0 4px; font-size:24px; color:var(--green-dark);}
+  .btn{
+    font-family:inherit; font-weight:bold; cursor:pointer; border:none; border-radius:13px;
+    padding:9px 18px; font-size:15px; background:var(--green); color:#fff;
+    box-shadow:0 3px 0 var(--green-dark); transition:.12s;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn.alt{background:var(--sky); box-shadow:0 3px 0 #3c66c0;}
+  .btn.ghost{background:#fff; color:var(--green-dark); box-shadow:0 0 0 2px var(--green) inset;}
+  .btn.danger{background:var(--berry); box-shadow:0 3px 0 #b53b50;}
+  .section-title{font-size:25px; color:var(--green-dark); margin:6px 0 12px;}
+  .hint{color:#5e7a6a; font-size:15px; margin:-4px 0 14px;}
+  /* ---------- 검색/필터 ---------- */
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+  .toolbar input[type=text]{
+    font-family:inherit; font-size:16px; padding:10px 14px; border:2px solid #cfe6d8;
+    border-radius:14px; flex:1; min-width:180px; outline:none;
+  }
+  .toolbar input[type=text]:focus{border-color:var(--green);}
+  .filters{display:flex; gap:7px; flex-wrap:wrap;}
+  .filters button{font-family:inherit; font-weight:bold; font-size:15px; cursor:pointer; touch-action:manipulation;
+    border:none; border-radius:20px; padding:10px 15px; background:#e7f3ec; color:#2c4a39;}
+  .filters button.on{background:var(--green); color:#fff;}
+  /* ---------- 카드 그리드 ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:15px;}
+  .card{
+    background:var(--card); border-radius:20px; overflow:hidden; box-shadow:var(--shadow);
+    cursor:pointer; transition:.16s; position:relative; border:2px solid transparent;
+  }
+  .card:hover{transform:translateY(-4px); border-color:#bfe6cd;}
+  .imgwrap{height:145px; background:#eef6f0; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .imgwrap img{width:100%; height:100%; object-fit:contain; padding:6px;}
+  .body{padding:11px 13px 15px;}
+  .koname{font-weight:bold; font-size:20px; margin:0;}
+  .enname{color:#8aa597; font-size:13px; margin:2px 0 7px;}
+  .nick{background:var(--leaf); color:var(--green-dark); border-radius:10px; padding:3px 8px; font-size:13px; display:inline-block;}
+  .badges{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap;}
+  .pill{font-size:12.5px; padding:3px 9px; border-radius:20px; color:#fff; font-weight:bold;}
+  .star{position:absolute; top:4px; right:4px; font-size:27px; cursor:pointer; z-index:2; padding:6px; touch-action:manipulation;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); user-select:none; line-height:1;}
+  .corner-tag{position:absolute; top:9px; left:9px; color:#fff; font-weight:bold;
+    font-size:11.5px; padding:2px 8px; border-radius:20px; z-index:2;}
+  .tag-nondino{background:var(--berry);}
+  .tag-mine{background:#a05bef;}
+  /* 그림 없을 때 대체 화면 */
+  .ph{display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:100%; height:100%; background:linear-gradient(135deg,#eaf6ee,#dbeafe); color:#3a6b50; text-align:center; padding:6px;}
+  .ph .e{font-size:54px; line-height:1;}
+  .ph .n{font-weight:bold; font-size:14px; margin-top:6px;}
+  /* ---------- 모달 ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(20,40,30,.55); z-index:100;
+    display:none; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto;}
+  .overlay.open{display:flex;}
+  .modal{background:#fff; max-width:680px; width:100%; border-radius:24px; overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.3); animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.92); opacity:0;}to{transform:scale(1); opacity:1;}}
+  .hero{position:relative; height:260px; background:#eef6f0; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .hero img{max-width:100%; max-height:100%; object-fit:contain; padding:10px;}
+  .hero-pic{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
+  .closeX{position:absolute; top:12px; right:12px; background:#fff; border:none; z-index:3;
+    width:40px; height:40px; border-radius:50%; font-size:22px; cursor:pointer; box-shadow:var(--shadow);}
+  .m-body{padding:18px 22px 26px;}
+  .m-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .m-head h2{font-size:30px; color:var(--green-dark);}
+  .m-head .en{color:#8aa597; font-size:15px;}
+  .speak{background:var(--sun); color:#5a3d00; border:none; border-radius:50%; width:38px; height:38px;
+    font-size:19px; cursor:pointer; box-shadow:0 3px 0 #d99a1f;}
+  .m-nick{font-size:19px; color:var(--berry); font-weight:bold; margin:8px 0 14px;}
+  .box{background:var(--leaf); border-radius:16px; padding:13px 16px; margin:11px 0;}
+  .box h4{font-size:18px; color:var(--green-dark); margin-bottom:7px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  .chip{background:#fff; border:2px solid var(--green); border-radius:12px; padding:6px 10px; text-align:center; line-height:1.25;}
+  .chip b{display:block; color:var(--green-dark); font-size:16px;}
+  .chip span{font-size:12.5px; color:#5e7a6a;}
+  .chip-plus{color:#9bb6a7; font-size:20px; font-weight:bold;}
+  .meaning{margin-top:10px; font-weight:bold; font-size:17px;}
+  .sizebar{height:18px; background:#e3efe7; border-radius:10px; overflow:hidden; margin:8px 0 4px;}
+  .sizebar > span{display:block; height:100%; background:linear-gradient(90deg,#54c47e,#2e9e5b);}
+  .feat li{margin:6px 0;}
+  .fun{background:#fff6e0; border-left:6px solid var(--sun); border-radius:0 12px 12px 0; padding:12px 14px; margin-top:11px;}
+  /* ---------- 이름풀이 ---------- */
+  .wordgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:11px; margin-bottom:28px;}
+  .word{background:#fff; border-radius:16px; padding:11px; box-shadow:var(--shadow); text-align:center;}
+  .word .p{font-weight:bold; font-size:20px; color:var(--green-dark);}
+  .word .r{font-size:12.5px; color:#9bb6a7; font-style:italic;}
+  .word .m{margin-top:3px; font-size:15px;}
+  .namerow{background:#fff; border-radius:16px; padding:12px 14px; margin:10px 0; box-shadow:var(--shadow);}
+  .nr-head{font-weight:bold; font-size:19px; margin-bottom:8px;}
+  /* ---------- 보러가기 ---------- */
+  .place{display:flex; gap:14px; background:#fff; border-radius:18px; padding:14px 16px; margin:12px 0; box-shadow:var(--shadow); align-items:flex-start;}
+  .place .pin{font-size:34px;}
+  .place h3{font-size:21px; color:var(--green-dark); margin-bottom:3px;}
+  .place .region{color:#8aa597; font-size:14px;}
+  .place .what{background:var(--leaf); border-radius:10px; padding:6px 10px; margin:8px 0; font-size:15px;}
+  .notice{background:#fff6e0; border:2px dashed var(--sun); border-radius:16px; padding:12px 16px; margin-bottom:18px; font-size:15px;}
+  /* ---------- 퀴즈 ---------- */
+  .quizbox{background:#fff; border-radius:24px; padding:22px; box-shadow:var(--shadow); text-align:center; max-width:560px; margin:0 auto;}
+  .q-img{height:230px; background:#eef6f0; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-bottom:16px; overflow:hidden;}
+  .q-img img{max-width:100%; max-height:100%; object-fit:contain; padding:8px;}
+  .q-opts{display:grid; gap:10px;}
+  .q-opts button{font-family:inherit; font-weight:bold; font-size:19px; padding:12px; border:3px solid #dff0e6; background:#f7fcf9; border-radius:14px; cursor:pointer; transition:.12s;}
+  .q-opts button:hover{border-color:var(--green);}
+  .q-opts button.correct{background:#d6f5e0; border-color:var(--green);}
+  .q-opts button.wrong{background:#fde0e4; border-color:var(--berry);}
+  .q-score{font-weight:bold; font-size:19px; margin-bottom:10px; color:var(--green-dark);}
+  .q-feedback{font-weight:bold; font-size:21px; min-height:28px; margin:12px 0;}
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  .empty{text-align:center; color:#7d9588; padding:40px 10px; font-size:17px;}
+  /* ---------- 공룡 추가 폼 ---------- */
+  .form{background:#fff; border-radius:22px; padding:20px 22px; box-shadow:var(--shadow); max-width:720px; margin:0 auto;}
+  .form .row{margin:13px 0;}
+  .form label{display:block; font-weight:bold; margin-bottom:5px; color:var(--green-dark);}
+  .form .req{color:var(--berry);}
+  .form input[type=text], .form input[type=number], .form select, .form textarea{
+    font-family:inherit; font-size:16px; width:100%; padding:10px 12px;
+    border:2px solid #cfe6d8; border-radius:12px; outline:none; background:#fbfffc;
+  }
+  .form input:focus, .form select:focus, .form textarea:focus{border-color:var(--green);}
+  .form .two{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .form .three{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .form small{color:#7d9588; font-weight:normal; display:block; margin-top:3px;}
+  .imgpick{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+  .imgpreview{width:120px; height:90px; border-radius:12px; background:#eef6f0; overflow:hidden; flex:none; border:2px dashed #cfe6d8;}
+  .imgpreview img{width:100%; height:100%; object-fit:contain;}
+  .file-btn{position:relative; overflow:hidden; display:inline-block;}
+  .file-btn input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;}
+  .partrow{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:7px;}
+  @media (max-width:560px){
+    .form .two, .form .three, .partrow{ grid-template-columns:1fr; }
+  }
+  footer{text-align:center; color:#7d9588; font-size:13px; padding:22px 16px 40px;}
+  footer a{color:#5e8f70;}
+</style>
+</head>
+<body>
+
+<header>
+  <!-- 아이 이름으로 바꾸려면 아래 글자를 고치세요 -->
+  <h1>🦕 우리 아들의 공룡 백과사전 🦖</h1>
+  <p>공룡 그림을 누르면 더 많은 이야기가 나와요!</p>
+</header>
+
+<nav id="nav">
+  <button data-view="dex" class="active">🦖 공룡 도감</button>
+  <button data-view="names">🔤 이름 풀이</button>
+  <button data-view="places">🏛️ 보러 가기</button>
+  <button data-view="quiz">❓ 공룡 퀴즈</button>
+  <button data-view="favs">⭐ 좋아하는 공룡</button>
+  <button data-view="add">➕ 공룡 추가</button>
+</nav>
+
+<main>
+  <!-- ===== 도감 ===== -->
+  <section id="view-dex" class="view active">
+    <div class="today" id="todayBox"></div>
+    <h2 class="section-title">🦕 공룡 도감 <span id="dexCount" style="font-size:15px;color:#8aa597;font-weight:normal;"></span></h2>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="🔍 공룡 이름으로 찾기 (예: 티라노)">
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">전체</button>
+        <button data-f="meat">🥩 고기</button>
+        <button data-f="plant">🌿 풀</button>
+        <button data-f="fish">🐟 물고기</button>
+        <button data-f="omni">🍴 이것저것</button>
+        <button data-f="nondino">🌊 바다·하늘 친구</button>
+      </div>
+    </div>
+    <div class="grid" id="dexGrid"></div>
+  </section>
+
+  <!-- ===== 이름풀이 ===== -->
+  <section id="view-names" class="view">
+    <h2 class="section-title">🔤 어려운 이름, 쪼개면 쉬워요!</h2>
+    <p class="hint">공룡 이름은 대부분 옛날 그리스·라틴 말의 조각을 붙여 만들어요. 조각 뜻을 알면 새 공룡 이름도 척척 읽을 수 있어요.</p>
+    <h3 class="section-title" style="font-size:20px;">📦 조각 단어 사전</h3>
+    <div class="wordgrid" id="wordGrid"></div>
+    <h3 class="section-title" style="font-size:20px;">🧩 조각을 모아 공룡 이름 읽기</h3>
+    <div id="nameRows"></div>
+  </section>
+
+  <!-- ===== 보러가기 ===== -->
+  <section id="view-places" class="view">
+    <h2 class="section-title">🏛️ 공룡 보러 가요</h2>
+    <div class="notice">⚠️ 운영시간·입장료·전시 내용은 바뀔 수 있어요. <b>가기 전에 꼭 전화나 홈페이지로 확인</b>하세요. (지도 버튼을 누르면 위치를 찾을 수 있어요.)</div>
+    <div id="placeList"></div>
+  </section>
+
+  <!-- ===== 퀴즈 ===== -->
+  <section id="view-quiz" class="view">
+    <h2 class="section-title">❓ 이 공룡은 누구일까요?</h2>
+    <div class="quizbox" id="quizBox"></div>
+  </section>
+
+  <!-- ===== 좋아하는 공룡 ===== -->
+  <section id="view-favs" class="view">
+    <h2 class="section-title">⭐ 내가 좋아하는 공룡</h2>
+    <p class="hint">도감에서 별(☆)을 누른 공룡이 여기에 모여요.</p>
+    <div class="grid" id="favGrid"></div>
+  </section>
+
+  <!-- ===== 공룡 추가 ===== -->
+  <section id="view-add" class="view">
+    <h2 class="section-title">➕ 우리만의 공룡 추가하기</h2>
+    <p class="hint">이름과 그림만 있으면 충분해요! 나머지는 비워 둬도 됩니다. 추가한 공룡은 이 컴퓨터에 저장돼요. 🦕</p>
+    <div class="form" id="addForm">
+      <div class="row">
+        <label>공룡 이름(한글) <span class="req">*꼭 필요해요</span></label>
+        <input type="text" id="f_ko" placeholder="예: 무서운티라노">
+      </div>
+      <div class="two">
+        <div class="row"><label>영어 이름</label><input type="text" id="f_en" placeholder="예: Tyrannosaurus"></div>
+        <div class="row"><label>이모지(그림글자)</label><input type="text" id="f_emoji" placeholder="예: 🦖" maxlength="4"></div>
+      </div>
+      <div class="row">
+        <label>그림 넣기</label>
+        <div class="imgpick">
+          <div class="imgpreview" id="f_preview"><div class="ph"><div class="e">🦕</div></div></div>
+          <div style="flex:1; min-width:200px;">
+            <input type="text" id="f_img" placeholder="① 사진 주소(URL) 붙여넣기" oninput="previewUrl()">
+            <small>인터넷 사진 위에서 마우스 오른쪽 클릭 → '이미지 주소 복사' 후 여기에 붙여넣기</small>
+            <div style="margin-top:8px;">
+              <span class="btn alt file-btn">📁 내 컴퓨터에서 사진 고르기
+                <input type="file" id="f_file" accept="image/*" onchange="pickFile(event)">
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row"><label>별명(한 줄 소개)</label><input type="text" id="f_nick" placeholder="예: 우리 집 최고 공룡"></div>
+      <div class="three">
+        <div class="row">
+          <label>무엇을 먹어요?</label>
+          <select id="f_diet">
+            <option value="plant">🌿 풀을 먹어요</option>
+            <option value="meat">🥩 고기를 먹어요</option>
+            <option value="fish">🐟 물고기를 먹어요</option>
+            <option value="omni">🍴 이것저것 먹어요</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>언제 살았어요?</label>
+          <select id="f_period">
+            <option value="creta">백악기</option>
+            <option value="jura">쥐라기</option>
+            <option value="tri">트라이아스기</option>
+            <option value="perm">아주 옛날(공룡 이전)</option>
+            <option value="unknown">잘 몰라요</option>
+          </select>
+        </div>
+      </div>
+      <div class="two">
+        <div class="row"><label>크기(미터)</label><input type="number" id="f_size" placeholder="예: 12" min="0" step="0.1"></div>
+        <div class="row"><label>크기 설명</label><input type="text" id="f_sizetext" placeholder="예: 버스만큼 커요!"></div>
+      </div>
+      <div class="row">
+        <label>이름 뜻 풀이(조각)</label>
+        <small style="margin-bottom:6px;">조각 글자와 뜻을 적으면 알록달록 카드로 보여줘요. (비워도 돼요)</small>
+        <div class="partrow"><input type="text" id="f_p1" placeholder="조각1 (예: 티라노)"><input type="text" id="f_m1" placeholder="뜻 (예: 폭군)"></div>
+        <div class="partrow"><input type="text" id="f_p2" placeholder="조각2 (예: 사우루스)"><input type="text" id="f_m2" placeholder="뜻 (예: 도마뱀)"></div>
+        <div class="partrow"><input type="text" id="f_p3" placeholder="조각3 (선택)"><input type="text" id="f_m3" placeholder="뜻 (선택)"></div>
+      </div>
+      <div class="row"><label>이름 뜻(한 문장)</label><input type="text" id="f_meaning" placeholder="예: 폭군 도마뱀 왕!"></div>
+      <div class="row"><label>지금 동물과 비교하면?</label><input type="text" id="f_compare" placeholder="예: 코끼리처럼 컸어요 🐘"></div>
+      <div class="row">
+        <label>이런 점이 멋져요(특징)</label>
+        <input type="text" id="f_feat1" placeholder="특징 1" style="margin-bottom:7px;">
+        <input type="text" id="f_feat2" placeholder="특징 2" style="margin-bottom:7px;">
+        <input type="text" id="f_feat3" placeholder="특징 3">
+      </div>
+      <div class="row"><label>재미있는 사실</label><input type="text" id="f_fun" placeholder="예: 이빨이 바나나만큼 커요!"></div>
+      <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button class="btn" onclick="saveCustom()">🦕 공룡 저장하기</button>
+        <button class="btn ghost" onclick="resetForm()">지우고 새로 쓰기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<footer>
+  공룡 그림 출처: 위키미디어 공용(Wikimedia Commons) · 위키백과 · 교육 목적의 가족용 페이지입니다.<br>
+  공룡은 1,000종이 넘어서, 여기엔 책·영화·박물관에 자주 나오는 유명한 친구들을 담았어요. [➕ 공룡 추가]로 계속 늘려 보세요! 🦕
+</footer>
+
+<script>
+/* =====================================================================
+   공룡 자료 (DINOS) — 모든 그림은 실제 위키미디어 이미지 주소입니다.
+   parts: [[조각글자, 뜻], ...]  /  diet: meat|plant|fish|omni
+   period: tri(트라이아스기)|jura(쥐라기)|creta(백악기)|perm(공룡 이전)
+   ===================================================================== */
+const W="https://upload.wikimedia.org/wikipedia/commons/thumb/";
+const DINOS = [
+  {id:"trex",ko:"티라노사우루스",en:"Tyrannosaurus rex",emoji:"🦖",img:W+"8/87/Tyrannosaurus_rex_mmartyniuk.png/1280px-Tyrannosaurus_rex_mmartyniuk.png",
+   nick:"폭군 도마뱀 왕",diet:"meat",period:"creta",when:"백악기 (약 6,800만 년 전)",sizeM:12,
+   sizeText:"🚌 버스 한 대만큼 길고, 키는 2층 건물만큼 컸어요.",parts:[["티라노","폭군"],["사우루스","도마뱀"],["렉스","왕"]],
+   meaning:"폭군 도마뱀 왕 — 공룡들의 무서운 임금님!",compare:"🍌 이빨 하나가 바나나만큼 컸어요. 사람 팔 길이만 한 이빨도 있었죠!",
+   features:["이빨이 바나나처럼 크고 단단했어요","앞발은 아주 작아 사람 팔만 했어요","냄새를 아주 잘 맡는 코를 가졌어요"],
+   fun:"무는 힘이 가장 셌어요 — 자동차도 콱 깨물 수 있을 정도였대요!"},
+
+  {id:"trike",ko:"트리케라톱스",en:"Triceratops",emoji:"🦏",img:W+"0/08/Triceratops_horridus.png/1280px-Triceratops_horridus.png",
+   nick:"뿔이 셋 달린 얼굴",diet:"plant",period:"creta",when:"백악기 (약 6,700만 년 전)",sizeM:9,
+   sizeText:"🚌 버스만 한 몸집인데, 머리만 해도 아빠 키보다 커요!",parts:[["트리","셋(3)"],["케라","뿔"],["옵스","얼굴"]],
+   meaning:"뿔이 셋 달린 얼굴 — 이름에 뿔 개수가 들어 있어요!",compare:"🦏 코뿔소처럼 뿔로 들이받았지만, 뿔이 무려 3개였어요.",
+   features:["코와 눈 위에 뿔이 3개 있었어요","목을 지키는 커다란 방패(프릴)가 있었어요","앵무새 같은 부리로 질긴 식물을 뜯어 먹었어요"],
+   fun:"머리(두개골)만 사람 키보다 컸어요 — 약 2미터가 넘었대요!"},
+
+  {id:"velo",ko:"벨로키랍토르",en:"Velociraptor",emoji:"🦅",img:W+"d/d1/Velociraptor_mongoliensis.jpg/500px-Velociraptor_mongoliensis.jpg",
+   nick:"재빠른 사냥꾼",diet:"meat",period:"creta",when:"백악기 (약 7,500만 년 전)",sizeM:1.8,
+   sizeText:"🦃 사실은 큰 칠면조나 닭만 했어요. 생각보다 작죠?",parts:[["벨로키","빠른"],["랍토르","도둑·사냥꾼"]],
+   meaning:"재빠른 사냥꾼 — 빠르고 영리한 작은 도둑!",compare:"🦃 영화와 달리 실제로는 칠면조만 했고 온몸에 깃털이 있었어요.",
+   features:["뒷발에 낫처럼 휜 큰 발톱이 있었어요","온몸에 깃털이 있어 큰 새처럼 보였어요","아주 빠르고 똑똑한 사냥꾼이었어요"],
+   fun:"깃털이 있었다는 게 화석으로 밝혀졌어요. 큰 새와 친척이랍니다!"},
+
+  {id:"brachi",ko:"브라키오사우루스",en:"Brachiosaurus",emoji:"🦒",img:W+"0/07/Brachiosaurus_altithorax_side_profile.png/1280px-Brachiosaurus_altithorax_side_profile.png",
+   nick:"팔이 긴 거인",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:22,
+   sizeText:"🏢 목을 들면 4층 건물 높이! 아주아주 컸어요.",parts:[["브라키오","팔"],["사우루스","도마뱀"]],
+   meaning:"팔 도마뱀 — 앞다리(팔)가 길어서 붙은 이름이에요.",compare:"🦒 기린처럼 긴 목으로 높은 나뭇잎을 먹었어요. 기린보다 훨씬 컸죠!",
+   features:["앞다리가 뒷다리보다 길었어요","목이 아주 길어 높은 나무도 닿았어요","콧구멍이 머리 꼭대기에 있었어요"],
+   fun:"하루에 나뭇잎을 수백 킬로그램씩 먹어야 할 만큼 컸대요!"},
+
+  {id:"stego",ko:"스테고사우루스",en:"Stegosaurus",emoji:"🦕",img:W+"a/a1/Stego.jpg/1280px-Stego.jpg",
+   nick:"등에 지붕을 얹은 공룡",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:9,
+   sizeText:"🚌 버스만 한데, 뇌는 🥜 호두만큼 작았어요!",parts:[["스테고","지붕"],["사우루스","도마뱀"]],
+   meaning:"지붕 도마뱀 — 등에 줄지어 선 골판이 지붕 같아서요.",compare:"🥜 몸은 버스만큼 큰데 뇌는 호두(골프공)만 했어요.",
+   features:["등에 큰 골판이 줄지어 솟아 있었어요","꼬리 끝에 뾰족한 가시 4개로 자신을 지켰어요","등판으로 햇빛을 받아 몸을 데웠을 거예요"],
+   fun:"덩치는 큰데 뇌가 아주 작은, 귀여운 반전 공룡이에요!"},
+
+  {id:"spino",ko:"스피노사우루스",en:"Spinosaurus",emoji:"🐊",img:W+"e/e4/Spinosaurus_aegyptiacus_life_reconstruction.png/1280px-Spinosaurus_aegyptiacus_life_reconstruction.png",
+   nick:"등에 돛을 단 공룡",diet:"fish",period:"creta",when:"백악기 (약 9,500만 년 전)",sizeM:15,
+   sizeText:"🚌 버스보다 길었어요 — 가장 긴 육식 공룡이에요!",parts:[["스피노","가시"],["사우루스","도마뱀"]],
+   meaning:"가시 도마뱀 — 등에 솟은 긴 가시(돛) 때문이에요.",compare:"🐊 악어처럼 긴 주둥이로 물속에서 물고기를 잡아먹었어요. 헤엄도 잘 쳤죠!",
+   features:["등에 배의 돛 같은 큰 가시가 있었어요","악어처럼 길쭉한 주둥이를 가졌어요","물가에 살며 물고기를 즐겨 먹었어요"],
+   fun:"지금까지 알려진 육식 공룡 중 가장 길어요. 티라노보다 길었대요!"},
+
+  {id:"anky",ko:"안킬로사우루스",en:"Ankylosaurus",emoji:"🛡️",img:W+"c/c4/Ankylosaurus_magniventris_by_sphenaphinae.png/1280px-Ankylosaurus_magniventris_by_sphenaphinae.png",
+   nick:"살아 있는 탱크",diet:"plant",period:"creta",when:"백악기 (약 6,700만 년 전)",sizeM:7,
+   sizeText:"🚗 자동차 두 대 길이에, 온몸이 단단한 갑옷이었어요.",parts:[["안킬로","단단히 붙은"],["사우루스","도마뱀"]],
+   meaning:"단단히 붙은 도마뱀 — 뼈가 붙어 갑옷처럼 단단했어요.",compare:"🐢 거북이 등딱지처럼 온몸이 뼈 갑옷이고, 꼬리 끝은 망치 같았어요.",
+   features:["온몸이 단단한 뼈 갑옷으로 덮여 있었어요","꼬리 끝에 무거운 뼈 망치가 달렸어요","등을 공격해도 끄떡없었어요"],
+   fun:"꼬리 망치를 휘두르면 티라노의 다리뼈도 부술 수 있었대요!"},
+
+  {id:"para",ko:"파라사우롤로푸스",en:"Parasaurolophus",emoji:"🎺",img:W+"3/3b/Parasaurolophus_walkeri.png/500px-Parasaurolophus_walkeri.png",
+   nick:"나팔을 부는 공룡",diet:"plant",period:"creta",when:"백악기 (약 7,500만 년 전)",sizeM:10,
+   sizeText:"🚌 버스만 하고, 머리 뒤 긴 볏이 멋졌어요.",parts:[["파라","비슷한"],["사우로","도마뱀"],["로푸스","볏"]],
+   meaning:"볏 달린 도마뱀 — 머리 뒤로 길게 뻗은 볏이 특징!",compare:"🎺 볏 속이 빈 관이라서 나팔처럼 '부우웅' 소리를 냈을 거예요.",
+   features:["머리 뒤로 길고 휜 볏(관)이 있었어요","두 발과 네 발로 모두 걸을 수 있었어요","볏으로 소리를 내어 친구를 불렀을 거예요"],
+   fun:"속이 빈 볏으로 트럼펫 같은 소리를 냈을 거라고 과학자들이 생각해요!"},
+
+  {id:"ptera",ko:"프테라노돈",en:"Pteranodon",emoji:"🦅",nonDino:true,img:W+"1/1f/Pteranodon_longiceps_mmartyniuk_wiki.png/500px-Pteranodon_longiceps_mmartyniuk_wiki.png",
+   nick:"이빨 없는 날개",diet:"fish",period:"creta",when:"백악기 (약 8,500만 년 전)",sizeM:6.5,
+   sizeText:"🛩️ 날개를 펴면 작은 비행기만큼 넓었어요!",parts:[["프테로","날개"],["안","없는"],["오돈","이빨"]],
+   meaning:"이빨 없는 날개 — 부리에 이빨이 없었어요.",compare:"🦅 갈매기나 독수리처럼 하늘을 날았지만 훨씬 컸어요.",
+   features:["이빨이 없는 긴 부리를 가졌어요","머리 뒤로 길쭉한 볏이 있었어요","바다 위를 날며 물고기를 낚아챘어요"],
+   fun:"사실은 공룡이 아니라 '익룡'이에요! 공룡과 같은 시대에 하늘을 날았죠."},
+
+  {id:"mosa",ko:"모사사우루스",en:"Mosasaurus",emoji:"🌊",nonDino:true,img:W+"d/d0/Mosasaurus_hoffmanni_life.jpg/1280px-Mosasaurus_hoffmanni_life.jpg",
+   nick:"바다의 왕",diet:"meat",period:"creta",when:"백악기 (약 7,000만 년 전)",sizeM:15,
+   sizeText:"🐋 작은 고래만 한 바다 괴물이었어요!",parts:[["모사","뮤즈강(강 이름)"],["사우루스","도마뱀"]],
+   meaning:"뮤즈강의 도마뱀 — 처음 발견된 강 이름에서 따왔어요.",compare:"🦎 코모도왕도마뱀의 먼 친척! 고래처럼 바다에 살았지만 도마뱀에 가까워요.",
+   features:["바다에 살던 거대한 파충류였어요","네 다리가 헤엄치기 좋은 지느러미였어요","무서운 이빨이 두 줄로 나 있었어요"],
+   fun:"사실은 공룡이 아니라 '바다 도마뱀'이에요. 상어도 잡아먹었대요!"},
+
+  {id:"diplo",ko:"디플로도쿠스",en:"Diplodocus",emoji:"🦕",img:W+"0/08/Diplodocus_carnegii.jpg/1280px-Diplodocus_carnegii.jpg",
+   nick:"채찍 꼬리 거인",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:27,
+   sizeText:"🚌 버스 두세 대를 이은 길이! 목과 꼬리가 아주 길어요.",parts:[["디플로","둘·이중"],["도쿠스","뼈막대"]],
+   meaning:"이중 뼈막대 — 꼬리뼈 아래 뼈가 두 갈래라서요.",compare:"🐘 코끼리 여러 마리를 이은 길이! 긴 꼬리를 채찍처럼 휘둘렀어요.",
+   features:["목과 꼬리가 둘 다 아주 길었어요","꼬리를 채찍처럼 휘둘러 몸을 지켰어요","연필 같은 이빨로 나뭇잎을 훑어 먹었어요"],
+   fun:"가장 긴 공룡 중 하나예요. 꼬리 끝을 휘두르면 '딱!' 소리가 났을지도 몰라요."},
+
+  {id:"bronto",ko:"브론토사우루스",en:"Brontosaurus",emoji:"🦕",img:W+"1/11/Brontosaurus_by_Tom_Parker.png/1280px-Brontosaurus_by_Tom_Parker.png",
+   nick:"천둥 도마뱀",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:22,
+   sizeText:"🚌 버스 두 대 길이에 코끼리 여러 마리 무게!",parts:[["브론토","천둥"],["사우루스","도마뱀"]],
+   meaning:"천둥 도마뱀 — 걸으면 땅이 천둥처럼 쿵쿵 울렸을 거예요.",compare:"🐘 코끼리보다 훨씬 무거웠어요. 발소리가 정말 컸겠죠!",
+   features:["목이 길고 굵었어요","네 다리가 기둥처럼 튼튼했어요","무리지어 다녔어요"],
+   fun:"한때 이름이 사라졌다가 다시 살아난, 사연 많은 공룡이에요!"},
+
+  {id:"apato",ko:"아파토사우루스",en:"Apatosaurus",emoji:"🦕",img:W+"4/44/Apatosaurus_louisae_by_durbed.jpg/1280px-Apatosaurus_louisae_by_durbed.jpg",
+   nick:"속임수 도마뱀",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:21,
+   sizeText:"🚌 버스 두 대 길이! 브론토사우루스와 아주 닮았어요.",parts:[["아파토","속이는·헷갈리는"],["사우루스","도마뱀"]],
+   meaning:"속임수 도마뱀 — 뼈가 다른 동물과 헷갈려서 붙은 이름!",compare:"🐍 긴 꼬리를 채찍처럼 휘두르면 큰 소리가 났을지도 몰라요.",
+   features:["브론토사우루스와 아주 닮았어요","목과 꼬리가 길어요","굵은 다리로 무거운 몸을 받쳤어요"],
+   fun:"이름 뜻이 '헷갈리게 하는'이에요 — 정말 이름처럼 사람들을 헷갈리게 했죠!"},
+
+  {id:"argentino",ko:"아르겐티노사우루스",en:"Argentinosaurus",emoji:"🦕",img:W+"e/e1/Argentinosaurus_BW.jpg/500px-Argentinosaurus_BW.jpg",
+   nick:"역대급 거인",diet:"plant",period:"creta",when:"백악기 (약 9,500만 년 전)",sizeM:35,
+   sizeText:"🏟️ 농구장만큼 길고 비행기만큼 무거웠을 거예요!",parts:[["아르헨티노","아르헨티나(나라)"],["사우루스","도마뱀"]],
+   meaning:"아르헨티나 도마뱀 — 발견된 나라 이름에서 따왔어요.",compare:"🏢 역사상 가장 큰 공룡 중 하나! 다리뼈 하나가 어른 키만 했어요.",
+   features:["알려진 가장 큰 공룡 중 하나예요","다리뼈 하나가 어른 키만 했어요","남아메리카 아르헨티나에서 발견됐어요"],
+   fun:"너무 커서 발자국 한 개에 아이가 앉을 수 있을 정도였대요!"},
+
+  {id:"allo",ko:"알로사우루스",en:"Allosaurus",emoji:"🦖",img:W+"5/50/Allosaurus_TD.png/1280px-Allosaurus_TD.png",
+   nick:"쥐라기의 으뜸 사냥꾼",diet:"meat",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:9.5,
+   sizeText:"🦁 쥐라기의 사자 같은 사냥꾼! 티라노보다 먼저 살았어요.",parts:[["알로","다른·색다른"],["사우루스","도마뱀"]],
+   meaning:"색다른 도마뱀 — 척추뼈가 남달라서 붙은 이름이에요.",compare:"🦁 쥐라기 최강 포식자! 티라노가 나오기 한참 전에 살았어요.",
+   features:["눈 위에 작은 볏(뿔)이 있었어요","톱니 같은 이빨로 사냥했어요","쥐라기 최강 포식자였어요"],
+   fun:"티라노사우루스보다 무려 8천만 년이나 먼저 살았던 사냥꾼이에요."},
+
+  {id:"gigano",ko:"기가노토사우루스",en:"Giganotosaurus",emoji:"🦖",img:W+"8/8b/Giganotosaurus_BW.jpg/500px-Giganotosaurus_BW.jpg",
+   nick:"남쪽의 거대 도마뱀",diet:"meat",period:"creta",when:"백악기 (약 9,800만 년 전)",sizeM:13,
+   sizeText:"🦖 티라노만큼, 혹은 더 컸던 거대 육식공룡!",parts:[["기가","거대한"],["노토","남쪽"],["사우루스","도마뱀"]],
+   meaning:"남쪽의 거대 도마뱀 — 남아메리카에 살던 거인 사냥꾼!",compare:"🦖 티라노에 맞먹는 크기! 거대한 초식공룡을 사냥했을 거예요.",
+   features:["티라노에 맞먹는 큰 육식공룡","머리가 길고 날씬했어요","거대한 목긴 공룡을 사냥했을 거예요"],
+   fun:"티라노보다 살짝 더 길었을 수도 있는, 정말 거대한 사냥꾼이에요."},
+
+  {id:"carno",ko:"카르노타우루스",en:"Carnotaurus",emoji:"🐂",img:W+"8/81/Carnotaurus_Reconstruction_%282022%29.png/1280px-Carnotaurus_Reconstruction_%282022%29.png",
+   nick:"뿔 달린 황소 공룡",diet:"meat",period:"creta",when:"백악기 (약 7,000만 년 전)",sizeM:8,
+   sizeText:"🐂 머리에 황소 같은 뿔 두 개! 아주 빨리 달렸어요.",parts:[["카르노","고기"],["타우루스","황소"]],
+   meaning:"고기 먹는 황소 — 머리에 황소 같은 뿔이 있어서요.",compare:"🐂 눈 위에 황소 뿔 두 개! 다리가 길어 육식공룡 중 가장 빨랐어요.",
+   features:["눈 위에 황소 같은 뿔 두 개가 있었어요","앞발이 티라노보다도 더 짧고 작았어요","다리가 길어 매우 빨랐어요"],
+   fun:"육식공룡 중 손꼽히게 빨랐어요 — 뿔 달고 질주하는 황소 공룡!"},
+
+  {id:"deino",ko:"데이노니쿠스",en:"Deinonychus",emoji:"🦅",img:W+"1/1e/Deinonychus_Restoration.png/1280px-Deinonychus_Restoration.png",
+   nick:"무서운 발톱",diet:"meat",period:"creta",when:"백악기 (약 1억 1천만 년 전)",sizeM:3.4,
+   sizeText:"🦅 큰 독수리 같은 사냥꾼. 영화 '랩터'의 진짜 모델!",parts:[["데이노","무서운"],["니쿠스","발톱"]],
+   meaning:"무서운 발톱 — 뒷발의 큰 갈고리 발톱 때문이에요.",compare:"🦅 영화 쥬라기공원의 '벨로키랍토르'는 사실 이 공룡을 본떴어요!",
+   features:["뒷발에 큰 낫 같은 발톱이 있었어요","깃털이 있었을 거예요","무리지어 사냥했을 거예요"],
+   fun:"영화 속 무서운 '랩터'는 사실 이 데이노니쿠스를 모델로 만든 거예요."},
+
+  {id:"utah",ko:"유타랍토르",en:"Utahraptor",emoji:"🦖",img:W+"d/d6/Utahraptor_Restoration.png/1280px-Utahraptor_Restoration.png",
+   nick:"가장 큰 랩터",diet:"meat",period:"creta",when:"백악기 (약 1억 3천만 년 전)",sizeM:5.5,
+   sizeText:"🐻 곰만큼 큰 랩터! 랩터 무리 중 가장 컸어요.",parts:[["유타","미국 유타(지역)"],["랍토르","도둑·사냥꾼"]],
+   meaning:"유타의 사냥꾼 — 미국 유타에서 발견됐어요.",compare:"🐻 보통 랩터보다 훨씬 크고 힘셌어요. 발톱이 어른 손만 했죠!",
+   features:["랩터 종류 중 가장 컸어요","뒷발 발톱이 어른 손만 했어요","힘세고 단단한 몸을 가졌어요"],
+   fun:"랩터 가족 중에서 가장 크고 힘이 센 맏형이에요."},
+
+  {id:"micro",ko:"미크로랍토르",en:"Microraptor",emoji:"🐦",img:W+"a/a1/Microraptor_Restoration.png/1280px-Microraptor_Restoration.png",
+   nick:"네 날개 꼬마",diet:"meat",period:"creta",when:"백악기 (약 1억 2천만 년 전)",sizeM:0.8,
+   sizeText:"🐦 까마귀만 한 크기! 날개가 네 개나 있었어요.",parts:[["미크로","아주 작은"],["랍토르","사냥꾼"]],
+   meaning:"아주 작은 사냥꾼 — 정말 작은 깃털 공룡이에요.",compare:"🐦 까마귀만 한데, 앞다리·뒷다리 모두 날개! 나무 사이를 미끄러져 날았어요.",
+   features:["앞다리와 뒷다리 모두에 날개가 있었어요","까마귀만큼 작았어요","나무 사이를 미끄러지듯 날았을 거예요"],
+   fun:"날개가 네 개! 검은색으로 반짝이는 깃털이었다는 게 밝혀졌어요."},
+
+  {id:"compso",ko:"콤프소그나투스",en:"Compsognathus",emoji:"🐔",img:W+"9/93/Compsognathus_TD.png/1280px-Compsognathus_TD.png",
+   nick:"닭만 한 꼬마 공룡",diet:"meat",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:1,
+   sizeText:"🐔 닭만 한 작은 공룡! 아주 날쌨어요.",parts:[["콤프소","우아한·예쁜"],["그나투스","턱"]],
+   meaning:"우아한 턱 — 작고 날렵한 턱을 가졌어요.",compare:"🐔 닭만 한 크기로 빠르게 달리며 도마뱀과 벌레를 잡아먹었어요.",
+   features:["아주 작고 날렵했어요","두 발로 빠르게 달렸어요","작은 도마뱀과 벌레를 먹었어요"],
+   fun:"한동안 '가장 작은 공룡'으로 유명했어요. 정말 닭만 했답니다!"},
+
+  {id:"galli",ko:"갈리미무스",en:"Gallimimus",emoji:"🦃",img:W+"e/e5/Gallimimus_Restoration.png/1280px-Gallimimus_Restoration.png",
+   nick:"타조를 닮은 공룡",diet:"omni",period:"creta",when:"백악기 (약 7,000만 년 전)",sizeM:6,
+   sizeText:"🦃 타조처럼 긴 다리로 아주 빨리 달렸어요!",parts:[["갈리","닭"],["미무스","흉내쟁이"]],
+   meaning:"닭을 흉내내는 — 새(닭·타조)를 닮은 공룡이에요.",compare:"🦃 타조처럼 생겨서 아주 빨랐어요. 영화에서 떼지어 달리던 그 공룡!",
+   features:["타조처럼 긴 다리로 빠르게 달렸어요","이빨 없는 부리를 가졌어요","식물·작은 동물·알을 두루 먹었어요"],
+   fun:"쥬라기공원에서 떼지어 우르르 달리던 공룡이 바로 갈리미무스예요!"},
+
+  {id:"ovi",ko:"오비랍토르",en:"Oviraptor",emoji:"🦜",img:W+"f/f3/Oviraptor_Restoration.png/1280px-Oviraptor_Restoration.png",
+   nick:"알 도둑 (사실은 누명!)",diet:"omni",period:"creta",when:"백악기 (약 7,500만 년 전)",sizeM:1.6,
+   sizeText:"🦜 칠면조만 한 깃털 공룡. 머리에 멋진 볏이 있어요.",parts:[["오비","알"],["랍토르","도둑"]],
+   meaning:"알 도둑 — 하지만 사실은 누명이에요!",compare:"🦜 앵무새 같은 부리에 머리 볏! 알을 훔친다고 오해받았어요.",
+   features:["머리에 볏이 있고 이빨 없는 부리를 가졌어요","깃털이 있었어요","자기 알을 정성껏 품었어요"],
+   fun:"'알 도둑'은 누명! 사실은 훔친 게 아니라 자기 알을 지키고 있었답니다."},
+
+  {id:"theri",ko:"테리지노사우루스",en:"Therizinosaurus",emoji:"🦥",img:W+"9/9c/Therizinosaurus_Restoration.png/1280px-Therizinosaurus_Restoration.png",
+   nick:"거대한 낫 손톱",diet:"plant",period:"creta",when:"백악기 (약 7,000만 년 전)",sizeM:10,
+   sizeText:"🦥 무섭게 생겼지만 풀을 먹는 순한 공룡! 손톱이 1미터!",parts:[["테리지노","낫"],["사우루스","도마뱀"]],
+   meaning:"낫 도마뱀 — 낫처럼 긴 손톱 때문이에요.",compare:"🦥 나무늘보처럼 풀을 먹었지만, 손톱이 사람 팔만큼 길었어요!",
+   features:["손톱 하나가 거의 1미터로 가장 길어요","무섭게 생겼지만 풀을 먹었어요","긴 목과 배불뚝이 몸을 가졌어요"],
+   fun:"세상에서 가장 긴 손톱(약 1미터!)을 가진 공룡이에요. 그래도 순한 초식이었죠."},
+
+  {id:"iguano",ko:"이구아노돈",en:"Iguanodon",emoji:"👍",img:W+"5/56/Iguanodon_bernissartensis_%28Davide_Bonadonna%2C_cropped%29.png/1280px-Iguanodon_bernissartensis_%28Davide_Bonadonna%2C_cropped%29.png",
+   nick:"엄지 가시 공룡",diet:"plant",period:"creta",when:"백악기 (약 1억 2천만 년 전)",sizeM:10,
+   sizeText:"🦎 엄지손가락이 뾰족한 가시! 두 발·네 발 다 걸었어요.",parts:[["이구아노","이구아나"],["오돈","이빨"]],
+   meaning:"이구아나 이빨 — 이빨이 이구아나(도마뱀)와 닮아서요.",compare:"🦎 엄지에 뾰족한 가시가 있어서, 적이 오면 콕 찔렀어요.",
+   features:["엄지손가락이 뾰족한 가시였어요","두 발·네 발 모두로 걸었어요","가장 먼저 발견된 공룡 중 하나예요"],
+   fun:"사람이 이름 붙인 두 번째 공룡! 처음엔 엄지 가시를 '코뿔'로 착각했대요."},
+
+  {id:"maia",ko:"마이아사우라",en:"Maiasaura",emoji:"🪺",img:W+"d/d6/Maiasaur_Pano-v1.jpg/1280px-Maiasaur_Pano-v1.jpg",
+   nick:"좋은 엄마 도마뱀",diet:"plant",period:"creta",when:"백악기 (약 7,600만 년 전)",sizeM:9,
+   sizeText:"🪺 둥지를 틀고 아기 공룡을 정성껏 돌본 엄마 공룡!",parts:[["마이아","좋은 엄마"],["사우라","도마뱀"]],
+   meaning:"좋은 엄마 도마뱀 — 아기를 돌본 다정한 공룡이에요.",compare:"🪺 새처럼 둥지를 만들고 새끼에게 먹이를 가져다 주었어요.",
+   features:["둥지를 만들어 알을 낳았어요","새끼를 먹이며 돌봤어요","큰 무리를 이루어 살았어요"],
+   fun:"아기를 돌본 증거가 발견돼 '좋은 엄마 도마뱀'이라는 이름이 붙었어요."},
+
+  {id:"edmonto",ko:"에드몬토사우루스",en:"Edmontosaurus",emoji:"🦆",img:W+"f/fc/Edmontosaurus_sp._reconstruction.PNG/500px-Edmontosaurus_sp._reconstruction.PNG",
+   nick:"오리주둥이 공룡",diet:"plant",period:"creta",when:"백악기 (약 6,800만 년 전)",sizeM:12,
+   sizeText:"🦆 오리처럼 넓적한 주둥이로 풀을 한가득 먹었어요.",parts:[["에드몬토","에드먼턴(지역)"],["사우루스","도마뱀"]],
+   meaning:"에드먼턴 도마뱀 — 캐나다 에드먼턴 근처에서 발견됐어요.",compare:"🦆 오리처럼 납작한 입! 이빨이 수백 개나 줄지어 있었어요.",
+   features:["오리처럼 넓적한 주둥이를 가졌어요","이빨이 수백 개나 줄지어 있었어요","큰 무리를 이루어 이동했어요"],
+   fun:"입 안에 이빨이 수백 개! 풀을 갈아 먹는 맷돌 같았어요."},
+
+  {id:"coryth",ko:"코리토사우루스",en:"Corythosaurus",emoji:"⛑️",img:W+"0/09/Life_reconstruction_of_Corythosaurus_casuarius.png/1280px-Life_reconstruction_of_Corythosaurus_casuarius.png",
+   nick:"투구를 쓴 공룡",diet:"plant",period:"creta",when:"백악기 (약 7,600만 년 전)",sizeM:9,
+   sizeText:"⛑️ 머리에 둥근 투구 같은 볏! 그 볏으로 소리를 냈을 거예요.",parts:[["코리토","투구"],["사우루스","도마뱀"]],
+   meaning:"투구 도마뱀 — 머리 볏이 옛날 투구를 닮았어요.",compare:"⛑️ 반달 같은 볏 속 빈 공간으로 '부웅' 소리를 냈을 거예요.",
+   features:["머리에 반달 같은 볏이 있었어요","볏 속 빈 공간으로 소리를 냈을 거예요","파라사우롤로푸스와 친척이에요"],
+   fun:"머리 볏이 옛날 군인 투구를 똑 닮아서 '투구 도마뱀'이에요."},
+
+  {id:"pachy",ko:"파키케팔로사우루스",en:"Pachycephalosaurus",emoji:"🪖",img:W+"b/bc/Pachycephalosaurus_Reconstruction.jpg/1280px-Pachycephalosaurus_Reconstruction.jpg",
+   nick:"박치기 대장",diet:"plant",period:"creta",when:"백악기 (약 7,000만 년 전)",sizeM:4.5,
+   sizeText:"🪖 머리뼈가 25cm나 두꺼운 헬멧 같았어요. 박치기 선수!",parts:[["파키","두꺼운"],["케팔로","머리"],["사우루스","도마뱀"]],
+   meaning:"머리가 두꺼운 도마뱀 — 헬멧 같은 머리뼈가 특징!",compare:"🪖 머리뼈가 손 한 뼘보다 두꺼웠어요. 살아있는 헬멧이죠!",
+   features:["머리뼈가 아주 두꺼웠어요","머리 둘레에 작은 혹과 가시가 있었어요","박치기로 힘겨루기를 했을 거예요"],
+   fun:"두꺼운 머리로 서로 '쿵!' 박치기를 했을지도 몰라요."},
+
+  {id:"styraco",ko:"스티라코사우루스",en:"Styracosaurus",emoji:"👑",img:W+"7/70/Styracosaurus_albertensis.png/1280px-Styracosaurus_albertensis.png",
+   nick:"가시 왕관 공룡",diet:"plant",period:"creta",when:"백악기 (약 7,500만 년 전)",sizeM:5.5,
+   sizeText:"👑 목 방패에 긴 뿔이 왕관처럼 삐죽삐죽! 코에도 큰 뿔.",parts:[["스티라코","가시·뾰족한"],["사우루스","도마뱀"]],
+   meaning:"가시 도마뱀 — 머리에 가시 같은 뿔이 잔뜩이에요.",compare:"👑 목 방패 둘레의 긴 뿔이 왕관 같아요. 트리케라톱스의 멋쟁이 친척!",
+   features:["목 방패 둘레에 긴 뿔들이 왕관처럼 돋았어요","코 위에 큰 뿔이 하나 있었어요","트리케라톱스와 친척이에요"],
+   fun:"머리에 가시 왕관을 쓴 것 같죠? 정말 멋쟁이 뿔 공룡이에요."},
+
+  {id:"proto",ko:"프로토케라톱스",en:"Protoceratops",emoji:"🐑",img:W+"8/84/Protoceratops_andrewsi_Restoration.png/1280px-Protoceratops_andrewsi_Restoration.png",
+   nick:"첫 번째 뿔 얼굴",diet:"plant",period:"creta",when:"백악기 (약 7,500만 년 전)",sizeM:2,
+   sizeText:"🐑 양만 한 크기! 뿔 공룡들의 작은 조상뻘이에요.",parts:[["프로토","처음·최초"],["케라","뿔"],["옵스","얼굴"]],
+   meaning:"최초의 뿔 얼굴 — 뿔 공룡 가족의 옛 친척이에요.",compare:"🐑 양만 한 크기에 큰 목 방패. 트리케라톱스의 작은 사촌!",
+   features:["뿔은 거의 없지만 목 방패가 있었어요","양만 한 작은 크기예요","둥지와 알이 많이 발견됐어요"],
+   fun:"벨로키랍토르와 싸우다 같이 묻힌 '싸우는 공룡' 화석으로 유명해요!"},
+
+  {id:"kentro",ko:"켄트로사우루스",en:"Kentrosaurus",emoji:"🌵",img:W+"0/0e/Kentrosaurus_aethiopicus.png/1280px-Kentrosaurus_aethiopicus.png",
+   nick:"가시 꼬리 공룡",diet:"plant",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:4.5,
+   sizeText:"🌵 등과 꼬리에 뾰족한 가시가 가득! 스테고의 친척.",parts:[["켄트로","뾰족한 가시"],["사우루스","도마뱀"]],
+   meaning:"가시 도마뱀 — 몸에 뾰족한 가시가 많아서요.",compare:"🌵 스테고사우루스의 작은 친척. 등 앞쪽은 골판, 뒤쪽은 가시!",
+   features:["앞쪽엔 골판, 뒤쪽과 꼬리엔 긴 가시가 있었어요","어깨에도 큰 가시가 하나 있었어요","스테고사우루스와 친척이에요"],
+   fun:"꼬리에 뾰족한 가시가 잔뜩! 휘두르면 아주 위험했겠죠."},
+
+  {id:"baryo",ko:"바리오닉스",en:"Baryonyx",emoji:"🎣",img:W+"9/92/Baryonyx_walkeri_restoration.jpg/1280px-Baryonyx_walkeri_restoration.jpg",
+   nick:"묵직한 발톱 낚시꾼",diet:"fish",period:"creta",when:"백악기 (약 1억 2천만 년 전)",sizeM:9,
+   sizeText:"🎣 곰처럼 앞발 발톱으로 물고기를 낚아챘어요!",parts:[["바리","무거운"],["오닉스","발톱"]],
+   meaning:"무거운 발톱 — 크고 묵직한 갈고리 발톱 때문이에요.",compare:"🐻 곰처럼 발톱으로 물고기를 잡았어요. 악어 같은 주둥이를 가졌죠!",
+   features:["앞발에 크고 굽은 갈고리 발톱이 있었어요","악어처럼 길쭉한 주둥이를 가졌어요","물고기를 즐겨 먹었어요"],
+   fun:"배 속에서 물고기 비늘이 발견돼, 물고기를 먹은 게 밝혀졌어요!"},
+
+  {id:"cerato",ko:"케라토사우루스",en:"Ceratosaurus",emoji:"🦏",img:W+"7/7d/Life_reconstruction_of_Ceratosaurus_nasicornis.png/1280px-Life_reconstruction_of_Ceratosaurus_nasicornis.png",
+   nick:"코뿔 사냥꾼",diet:"meat",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:6,
+   sizeText:"🦏 코 위에 뿔 하나! 등을 따라 작은 골판이 줄지어 있었어요.",parts:[["케라토","뿔"],["사우루스","도마뱀"]],
+   meaning:"뿔 도마뱀 — 코 위에 납작한 뿔이 있어서요.",compare:"🦏 코뿔소처럼 코에 뿔이 하나! 보기 드문 뿔 달린 사냥꾼이에요.",
+   features:["코 위에 납작한 뿔이 있었어요","등에 작은 뼈돌기가 줄지어 있었어요","알로사우루스와 같은 시대 사냥꾼이에요"],
+   fun:"머리에 뿔을 가진, 보기 드문 멋쟁이 육식공룡이에요."},
+
+  {id:"dilo",ko:"딜로포사우루스",en:"Dilophosaurus",emoji:"🎭",img:W+"3/35/Life_reconstruction_of_Dilophosaurus_wetherilli.png/1280px-Life_reconstruction_of_Dilophosaurus_wetherilli.png",
+   nick:"머리 볏 두 개 공룡",diet:"meat",period:"jura",when:"쥐라기 (약 1억 9천만 년 전)",sizeM:6,
+   sizeText:"🎭 머리에 부채 같은 볏이 두 개! 날씬하고 빨랐어요.",parts:[["디","둘"],["로포","볏"],["사우루스","도마뱀"]],
+   meaning:"볏이 둘 달린 도마뱀 — 머리 위 볏 두 개가 특징!",compare:"🎭 머리에 얇은 볏 두 개! (영화 속 목도리·독은 상상이에요.)",
+   features:["머리에 얇은 볏 두 개가 나란히 있었어요","날씬하고 빠른 몸을 가졌어요","쥐라기 초기의 사냥꾼이에요"],
+   fun:"영화에선 목도리를 펴고 독을 뱉지만, 그건 영화 속 상상이에요!"},
+
+  {id:"plateo",ko:"플라테오사우루스",en:"Plateosaurus",emoji:"🌿",img:W+"3/3c/Trossingen_formation_NT.jpg/500px-Trossingen_formation_NT.jpg",
+   nick:"초기 긴목 공룡",diet:"plant",period:"tri",when:"트라이아스기 (약 2억 1천만 년 전)",sizeM:8,
+   sizeText:"🦕 거대 긴목 공룡들의 아주 옛날 조상뻘이에요.",parts:[["플라테오","넓은·평평한"],["사우루스","도마뱀"]],
+   meaning:"넓적한 도마뱀 — 이빨이 넓적해서 붙은 이름이에요.",compare:"🦕 브라키오 같은 거대 공룡들이 나오기 한참 전에 살았어요.",
+   features:["가장 이른 시기의 큰 공룡 중 하나예요","두 발로 서서 높은 잎을 먹었어요","엄지에 큰 발톱이 있었어요"],
+   fun:"공룡 시대 아주 초기(트라이아스기)에 살았던 덩치 큰 공룡이에요."},
+
+  {id:"coelo",ko:"코엘로피시스",en:"Coelophysis",emoji:"🏃",img:W+"2/2a/Coelophysis_Jeff_Martz.jpg/1280px-Coelophysis_Jeff_Martz.jpg",
+   nick:"텅 빈 뼈 날쌘돌이",diet:"meat",period:"tri",when:"트라이아스기 (약 2억 1천만 년 전)",sizeM:3,
+   sizeText:"🏃 뼛속이 비어 가벼웠어요. 새처럼 날쌔게 달린 초기 공룡!",parts:[["코엘로","텅 빈"],["피시스","모양"]],
+   meaning:"속이 빈 모양 — 새처럼 뼛속이 비어 있었어요.",compare:"🐦 뼛속이 비어 아주 가벼웠어요. 빠르게 달리는 날쌘돌이!",
+   features:["가늘고 가벼운 몸으로 빨랐어요","뼛속이 비어 있었어요","떼지어 발견된 아주 이른 공룡이에요"],
+   fun:"두개골이 우주왕복선에 실려 우주에 다녀온 적도 있는 공룡이에요!"},
+
+  {id:"archaeo",ko:"아르카이옵테릭스",en:"Archaeopteryx",emoji:"🐤",img:W+"3/33/Archaeopteryx_lithographica_by_durbed.jpg/500px-Archaeopteryx_lithographica_by_durbed.jpg",
+   nick:"최초의 새 (깃털 공룡)",diet:"meat",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:0.5,
+   sizeText:"🐤 까치만 한 크기! 공룡과 새의 중간 모습이에요.",parts:[["아르카이오","오래된·옛"],["프테릭스","날개"]],
+   meaning:"오래된 날개 — 아주 옛날의 깃털 날개라는 뜻이에요.",compare:"🐦 까치만 한 크기에 이빨 달린 부리! 공룡이 새가 되는 중간 모습이에요.",
+   features:["깃털과 날개가 있었어요","부리에 이빨이 있었어요","공룡과 새의 특징을 모두 가졌어요"],
+   fun:"'공룡이 새가 되었다'는 증거가 된 유명한 화석! 흔히 '시조새'라고 불러요."},
+
+  {id:"quetzal",ko:"케찰코아틀루스",en:"Quetzalcoatlus",emoji:"✈️",nonDino:true,img:W+"6/6b/Life_restoration_of_a_group_of_giant_azhdarchids%2C_Quetzalcoatlus_northropi%2C_foraging_on_a_Cretaceous_fern_prairie.png/1280px-Life_restoration_of_a_group_of_giant_azhdarchids%2C_Quetzalcoatlus_northropi%2C_foraging_on_a_Cretaceous_fern_prairie.png",
+   nick:"하늘의 거인",diet:"meat",period:"creta",when:"백악기 (약 6,800만 년 전)",sizeM:11,
+   sizeText:"✈️ 날개를 펴면 작은 비행기만! 역사상 가장 큰 비행동물.",parts:[["케찰코아틀","깃털 뱀 신(神)의 이름"]],
+   meaning:"케찰코아틀(신의 이름) — 아즈텍 신화의 깃털 달린 뱀 신에서 따왔어요.",compare:"🦒 땅에서는 기린만큼 컸고, 날면 작은 비행기만 했어요!",
+   features:["역사상 가장 큰, 하늘을 나는 동물이에요","날개를 펴면 약 10미터예요","땅에서는 기린만큼 컸어요"],
+   fun:"하늘을 난 동물 중 가장 컸어요. 공룡이 아니라 익룡이랍니다!"},
+
+  {id:"pterodactyl",ko:"프테로닥틸루스",en:"Pterodactylus",emoji:"🕊️",nonDino:true,img:W+"a/a0/Pterodactylus_BMMS7_life.png/500px-Pterodactylus_BMMS7_life.png",
+   nick:"손가락 날개",diet:"fish",period:"jura",when:"쥐라기 (약 1억 5천만 년 전)",sizeM:1,
+   sizeText:"🕊️ 비둘기만 한 작은 익룡! 긴 손가락이 날개를 폈어요.",parts:[["프테로","날개"],["닥틸루스","손가락"]],
+   meaning:"날개 손가락 — 긴 손가락 하나가 날개를 폈어요.",compare:"🕊️ 비둘기만 한 크기로 하늘을 날며 작은 먹이를 잡았어요.",
+   features:["긴 손가락 하나가 날개를 지탱했어요","부리에 작은 이빨이 있었어요","가장 먼저 알려진 익룡이에요"],
+   fun:"사람들이 가장 먼저 발견한 익룡이에요. 공룡은 아니지만 같은 시대 하늘의 주인!"},
+
+  {id:"elasmo",ko:"엘라스모사우루스",en:"Elasmosaurus",emoji:"🦢",nonDino:true,img:W+"1/1a/Elasmosaurus_platyurus.png/1280px-Elasmosaurus_platyurus.png",
+   nick:"목이 아주 긴 바다 괴물",diet:"meat",period:"creta",when:"백악기 (약 8,000만 년 전)",sizeM:14,
+   sizeText:"🦢 목이 몸길이의 절반! 목뼈만 70개가 넘어요.",parts:[["엘라스모","얇은 판"],["사우루스","도마뱀"]],
+   meaning:"얇은 판 도마뱀 — 어깨뼈가 얇은 판 모양이에요.",compare:"🦢 백조처럼 목이 길지만 훨씬 길어요! 바다에서 물고기를 잡았어요.",
+   features:["목이 몸길이의 절반이나 됐어요","네 다리가 큰 노처럼 생겼어요","바다에서 물고기를 잡아먹었어요"],
+   fun:"목뼈가 70개가 넘어요(사람은 7개!). 공룡이 아니라 바다 파충류예요."},
+
+  {id:"plesio",ko:"플레시오사우루스",en:"Plesiosaurus",emoji:"🐢",nonDino:true,img:W+"0/07/Plesiosaurus_dolichodeirus.png/500px-Plesiosaurus_dolichodeirus.png",
+   nick:"네 지느러미 헤엄꾼",diet:"meat",period:"jura",when:"쥐라기 (약 1억 9천만 년 전)",sizeM:3.5,
+   sizeText:"🐢 거북이처럼 네 지느러미로 '날듯이' 헤엄쳤어요.",parts:[["플레시오","가까운·비슷한"],["사우루스","도마뱀"]],
+   meaning:"도마뱀에 가까운 — 도마뱀을 닮은 바다 동물이에요.",compare:"🐢 네 개의 큰 지느러미로 바닷속을 날듯이 헤엄쳤어요.",
+   features:["네 개의 큰 지느러미로 헤엄쳤어요","목이 길고 머리는 작아요","물속에서 물고기를 잡았어요"],
+   fun:"'네스호의 괴물' 상상도가 바로 이 동물을 닮았어요. 공룡은 아니에요!"},
+
+  {id:"ichthyo",ko:"이크티오사우루스",en:"Ichthyosaurus",emoji:"🐬",nonDino:true,img:W+"1/16/Ichthyosaurus_anningae_trio_NT_small.jpg/500px-Ichthyosaurus_anningae_trio_NT_small.jpg",
+   nick:"물고기 도마뱀",diet:"fish",period:"jura",when:"쥐라기 (약 1억 9천만 년 전)",sizeM:3,
+   sizeText:"🐬 돌고래처럼 생겼지만 파충류! 눈이 아주 컸어요.",parts:[["이크티오","물고기"],["사우루스","도마뱀"]],
+   meaning:"물고기 도마뱀 — 물고기처럼 매끈한 몸을 가졌어요.",compare:"🐬 돌고래와 똑 닮았지만 사실은 바다 파충류예요!",
+   features:["돌고래를 닮은 매끈한 몸을 가졌어요","눈이 아주 커서 깊은 바다도 잘 봤어요","알이 아니라 새끼를 낳았어요"],
+   fun:"돌고래랑 똑 닮았지만 바다 파충류! 알이 아니라 새끼를 낳았대요."},
+
+  {id:"dimetro",ko:"디메트로돈",en:"Dimetrodon",emoji:"🌞",nonDino:true,img:W+"a/a2/Dimetrodon8DB.jpg/1280px-Dimetrodon8DB.jpg",
+   nick:"등에 돛을 단 옛 짐승",diet:"meat",period:"perm",when:"페름기 (약 2억 9천만 년 전, 공룡보다 더 옛날!)",sizeM:3.5,
+   sizeText:"🌞 공룡보다 더 먼저 살았어요! 등에 큰 돛이 있었죠.",parts:[["디","둘"],["메트로","치수·종류"],["돈","이빨"]],
+   meaning:"두 종류의 이빨 — 이빨 크기가 두 가지였어요.",compare:"🐊 공룡이 아니라 공룡보다 먼저 산 짐승! 사실은 우리(포유류)의 먼 친척이에요.",
+   features:["등에 큰 돛(부채)이 있었어요","이빨이 두 가지 크기였어요","포유류(사람)의 먼 친척이에요"],
+   fun:"공룡보다 훨씬 먼저 살았고, 놀랍게도 사람(포유류)의 먼 친척이에요!"}
+];
+
+/* 이름 조각 사전 */
+const WORDS = [
+  ["사우루스","saurus","도마뱀"],["사우라","saura","도마뱀(여)"],["렉스","rex","왕"],
+  ["티라노","tyranno","폭군"],["트리","tri","셋(3)"],["디","di","둘(2)"],["디플로","diplo","둘·이중"],
+  ["프로토","proto","처음·최초"],["마이크로","micro","아주 작은"],["메가","mega","아주 큰"],["기가","giga","거대한"],
+  ["케라","cerato","뿔"],["옵스","ops","얼굴"],["케팔로","cephalo","머리"],["파키","pachy","두꺼운"],
+  ["로포","lophus","볏"],["스테고","stego","지붕"],["스피노","spino","가시"],["켄트로","kentro","뾰족한 가시"],
+  ["스티라코","styraco","가시"],["안킬로","ankylo","단단히 붙은"],["브라키오","brachio","팔"],
+  ["데이노","deino","무서운"],["니쿠스","onychus","발톱"],["오닉스","onyx","발톱"],["랍토르","raptor","사냥꾼"],
+  ["벨로키","veloci","빠른"],["그나투스","gnathus","턱"],["타우루스","taurus","황소"],["카르노","carno","고기"],
+  ["오비","ovi","알"],["테리지노","therizino","낫"],["알로","allo","다른"],["코엘로","coelo","텅 빈"],
+  ["프테로","ptero","날개"],["프테릭스","pteryx","날개"],["닥틸루스","dactylus","손가락"],["오돈","odon","이빨"],
+  ["이구아노","iguano","이구아나"],["이크티오","ichthyo","물고기"],["아르카이오","archaeo","오래된"],
+  ["플레시오","plesio","가까운"],["엘라스모","elasmo","얇은 판"],["브론토","bronto","천둥"],
+  ["코리토","corytho","투구"],["마이아","maia","좋은 엄마"]
+];
+
+/* 가볼 만한 곳 (대한민국) */
+const PLACES = [
+  ["🦴","경남고성공룡박물관","경남 고성군","세계적으로 유명한 공룡 발자국 화석지에 자리한 박물관. 바닷가에서 진짜 공룡 발자국을 볼 수 있어요.","경남고성공룡박물관"],
+  ["🐾","해남공룡박물관 (우항리 화석지)","전남 해남군","공룡·익룡·새 발자국 화석을 한곳에서! 야외 화석지 산책로도 있어요.","해남공룡박물관"],
+  ["🦕","서대문자연사박물관","서울 서대문구","도심에서 커다란 공룡 골격을 볼 수 있는 가족 인기 박물관.","서대문자연사박물관"],
+  ["🦖","계룡산자연사박물관","충남 공주시","초대형 공룡 골격 '청운이'가 반겨 주는 자연사박물관.","계룡산자연사박물관"],
+  ["🐚","목포자연사박물관","전남 목포시","공룡과 옛 생물 화석을 두루 볼 수 있어요. 바다 화석도 많아요.","목포자연사박물관"],
+  ["🔬","국립과천과학관","경기 과천시","자연사관에 공룡 화석·모형이 있고 체험거리가 아주 많아요.","국립과천과학관"],
+  ["🏛️","천연기념물센터","대전 서구","공룡알·발자국 등 우리나라 천연기념물 화석을 무료로 볼 수 있어요.","천연기념물센터 대전"],
+  ["🐉","진주익룡발자국전시관","경남 진주시","세계적으로 유명한 익룡·공룡 발자국 화석지 위에 세운 전시관.","진주익룡발자국전시관"]
+];
+
+const DIET = {
+  meat:{label:"고기를 먹어요",emoji:"🥩",color:"#e8546b"},
+  plant:{label:"풀을 먹어요",emoji:"🌿",color:"#2e9e5b"},
+  fish:{label:"물고기를 먹어요",emoji:"🐟",color:"#5b8def"},
+  omni:{label:"이것저것 먹어요",emoji:"🍴",color:"#a05bef"}
+};
+const PERIOD = {
+  tri:{label:"트라이아스기",color:"#e9a23b"},
+  jura:{label:"쥐라기",color:"#3aa657"},
+  creta:{label:"백악기",color:"#5b8def"},
+  perm:{label:"공룡 이전(페름기)",color:"#9b59b6"},
+  unknown:{label:"옛날 옛적",color:"#8a8a8a"}
+};
+const SIZE_REF = 35; // 크기 막대 기준(아르겐티노사우루스)
+
+/* ---------- 저장(즐겨찾기 / 내가 추가한 공룡) ---------- */
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ alert("저장 공간이 가득 찼어요. 사진을 빼거나 더 작은 사진으로 다시 시도해 주세요."); return false; } }
+function getCustom(){ return lsGet("dino_custom"); }
+function allDinos(){ return DINOS.concat(getCustom()); }
+function findDino(id){ return allDinos().find(d=>d.id===id); }
+
+function getFavs(){ return lsGet("dino_favs"); }
+function isFav(id){ return getFavs().indexOf(id)>=0; }
+function toggleFav(id){
+  let f=getFavs(); const i=f.indexOf(id);
+  if(i>=0) f.splice(i,1); else f.push(id);
+  lsSet("dino_favs", f); renderDex(); renderFavs();
+  if(document.getElementById("overlay").classList.contains("open")) openModal(id);
+}
+
+/* ---------- 그림 없을 때 예쁜 대체 화면 ---------- */
+function phHTML(emoji,name){
+  return '<div class="ph"><div class="e">'+esc(emoji||"🦕")+'</div>'+(name?'<div class="n">'+esc(name)+'</div>':'')+'</div>';
+}
+function imgErr(img){
+  const w=img.parentElement; if(w) w.innerHTML=phHTML(img.getAttribute("data-emoji")||"🦕", img.getAttribute("data-name")||"");
+}
+function esc(s){ return (s==null?"":String(s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function imgTag(d, fbName){
+  var nm = (fbName===undefined ? d.ko : fbName);
+  return '<img src="'+esc(d.img)+'" alt="'+esc(nm||"공룡")+'" loading="lazy" data-emoji="'+esc(d.emoji||"🦕")+'" data-name="'+esc(nm||"")+'" onerror="imgErr(this)">';
+}
+function picHTML(d){
+  return d.img ? imgTag(d) : phHTML(d.emoji, d.ko);
+}
+
+/* ---------- 카드 ---------- */
+function cardHTML(d){
+  const diet=DIET[d.diet]||DIET.plant, per=PERIOD[d.period]||PERIOD.unknown;
+  let tag="";
+  if(d.custom) tag='<span class="corner-tag tag-mine">내가 추가 🌟</span>';
+  else if(d.nonDino) tag='<span class="corner-tag tag-nondino">공룡 아님!</span>';
+  return '<div class="card" onclick="openModal(\''+d.id+'\')">'+
+    '<span class="star" onclick="event.stopPropagation();toggleFav(\''+d.id+'\')">'+(isFav(d.id)?'⭐':'☆')+'</span>'+
+    tag+
+    '<div class="imgwrap">'+picHTML(d)+'</div>'+
+    '<div class="body">'+
+      '<p class="koname">'+esc(d.ko)+'</p>'+
+      (d.en?'<p class="enname">'+esc(d.en)+'</p>':'<p class="enname">&nbsp;</p>')+
+      (d.nick?'<span class="nick">'+esc(d.emoji||"🦕")+' '+esc(d.nick)+'</span>':'')+
+      '<div class="badges">'+
+        '<span class="pill" style="background:'+diet.color+'">'+diet.emoji+' '+diet.label+'</span>'+
+        '<span class="pill" style="background:'+per.color+'">'+per.label+'</span>'+
+      '</div>'+
+    '</div></div>';
+}
+
+let curFilter="all", curSearch="";
+function passFilter(d){
+  if(curFilter==="nondino"){ if(!d.nonDino) return false; }
+  else if(curFilter!=="all"){ if(d.diet!==curFilter) return false; }
+  if(curSearch){
+    const s=curSearch.toLowerCase();
+    const hay=((d.ko||"")+" "+(d.en||"")+" "+(d.nick||"")).toLowerCase();
+    if(hay.indexOf(s)<0) return false;
+  }
+  return true;
+}
+function renderDex(){
+  const list=allDinos().filter(passFilter);
+  const g=document.getElementById("dexGrid");
+  g.innerHTML = list.length ? list.map(cardHTML).join("")
+    : '<div class="empty">찾는 공룡이 없어요. 다른 이름으로 찾아보거나, [➕ 공룡 추가]로 만들어 보세요!</div>';
+  document.getElementById("dexCount").textContent = "(모두 "+allDinos().length+"마리)";
+}
+function renderFavs(){
+  const favs=allDinos().filter(d=>isFav(d.id));
+  document.getElementById("favGrid").innerHTML = favs.length ? favs.map(cardHTML).join("")
+    : '<div class="empty">아직 좋아하는 공룡이 없어요.<br>도감에서 별(☆)을 눌러 담아 보세요! ⭐</div>';
+}
+
+/* ---------- 모달 ---------- */
+function chipsHTML(parts){
+  if(!parts||!parts.length) return "";
+  let h='<div class="chips">';
+  parts.forEach((p,i)=>{
+    if(i>0) h+='<span class="chip-plus">+</span>';
+    h+='<div class="chip"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';
+  });
+  return h+'</div>';
+}
+function openModal(id){
+  const d=findDino(id); if(!d) return;
+  const diet=DIET[d.diet]||DIET.plant, per=PERIOD[d.period]||PERIOD.unknown;
+  const pct=Math.min(100, Math.max(6, Math.round((d.sizeM||3)/SIZE_REF*100)));
+  let html=
+    '<div class="hero">'+
+      '<button class="closeX" onclick="closeModal()">✕</button>'+
+      '<div class="hero-pic">'+(d.img?imgTag(d):phHTML(d.emoji,d.ko))+'</div>'+
+    '</div>'+
+    '<div class="m-body">'+
+      '<div class="m-head">'+
+        '<h2>'+esc(d.ko)+'</h2>'+
+        '<button class="speak" title="이름 들어보기" onclick="speakId(\''+d.id+'\')">🔊</button>'+
+        (d.en?'<span class="en">'+esc(d.en)+'</span>':'')+
+        '<span class="star" style="position:static;font-size:28px" onclick="toggleFav(\''+d.id+'\')">'+(isFav(d.id)?'⭐':'☆')+'</span>'+
+      '</div>'+
+      (d.nick?'<p class="m-nick">'+esc(d.emoji||"🦕")+' '+esc(d.nick)+'</p>':'');
+  if(d.nonDino) html+='<div class="fun" style="border-color:#e8546b;background:#fde9ed;margin:0 0 12px">❗ '+esc(d.fun||"사실은 공룡이 아니에요!")+'</div>';
+  if(d.parts&&d.parts.length) html+='<div class="box"><h4>🔤 이름 풀이</h4>'+chipsHTML(d.parts)+(d.meaning?'<div class="meaning">👉 '+esc(d.meaning)+'</div>':'')+'</div>';
+  else if(d.meaning) html+='<div class="box"><h4>🔤 이름 뜻</h4><div class="meaning">👉 '+esc(d.meaning)+'</div></div>';
+  if(d.compare) html+='<div class="box" style="background:#eef4ff"><h4>🐾 지금 동물과 비교하면?</h4><div>'+esc(d.compare)+'</div></div>';
+  if(d.sizeM||d.sizeText) html+='<div class="box"><h4>📏 얼마나 컸을까?</h4><div class="sizebar"><span style="width:'+pct+'%"></span></div><div>'+esc(d.sizeText||(d.sizeM+"미터쯤 됐어요."))+'</div></div>';
+  const feats=(d.features||[]).filter(Boolean);
+  html+='<div class="box" style="background:#f3f9f5">'+
+        (feats.length?'<h4>✨ 이런 점이 멋져요</h4><ul class="feat">'+feats.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>':'')+
+        '<div class="badges">'+
+          '<span class="pill" style="background:'+diet.color+'">'+diet.emoji+' '+diet.label+'</span>'+
+          '<span class="pill" style="background:'+per.color+'">🕰️ '+esc(d.when||per.label)+'</span>'+
+        '</div></div>';
+  if(d.fun&&!d.nonDino) html+='<div class="fun">🎉 <b>재미있는 사실!</b> '+esc(d.fun)+'</div>';
+  if(d.custom) html+='<div style="text-align:right;margin-top:16px"><button class="btn danger" onclick="deleteCustom(\''+d.id+'\')">🗑️ 이 공룡 삭제</button></div>';
+  html+='</div>';
+  document.getElementById("modal").innerHTML=html;
+  document.getElementById("overlay").classList.add("open");
+}
+function closeModal(){ document.getElementById("overlay").classList.remove("open"); }
+document.getElementById("overlay").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
+
+/* ---------- 이름 읽어주기 ---------- */
+function speakId(id){
+  const d=findDino(id); if(!d) return;
+  if(!("speechSynthesis" in window)){ alert("이 브라우저는 소리 읽기를 지원하지 않아요."); return; }
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(d.ko);
+  u.lang="ko-KR"; u.rate=0.85; u.pitch=1.1;
+  const ko=window.speechSynthesis.getVoices().find(v=>v.lang&&v.lang.indexOf("ko")===0);
+  if(ko) u.voice=ko;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------- 이름풀이 페이지 ---------- */
+function renderNames(){
+  document.getElementById("wordGrid").innerHTML = WORDS.map(w=>
+    '<div class="word"><div class="p">'+w[0]+'</div><div class="r">'+w[1]+'</div><div class="m">'+w[2]+'</div></div>'
+  ).join("");
+  document.getElementById("nameRows").innerHTML = allDinos().filter(d=>d.parts&&d.parts.length).map(d=>
+    '<div class="namerow">'+
+      '<div class="nr-head">'+esc(d.emoji||"🦕")+' '+esc(d.ko)+' '+
+        '<button class="speak" style="width:30px;height:30px;font-size:15px;vertical-align:middle" onclick="speakId(\''+d.id+'\')">🔊</button></div>'+
+      chipsHTML(d.parts)+
+      (d.meaning?'<div class="meaning" style="font-size:16px;margin-top:8px">👉 '+esc(d.meaning)+'</div>':'')+
+    '</div>'
+  ).join("");
+}
+
+/* ---------- 보러가기 ---------- */
+function renderPlaces(){
+  document.getElementById("placeList").innerHTML = PLACES.map(p=>
+    '<div class="place"><div class="pin">'+p[0]+'</div><div style="flex:1">'+
+      '<h3>'+p[1]+'</h3><div class="region">📍 '+p[2]+'</div>'+
+      '<div class="what">'+p[3]+'</div>'+
+      '<a class="btn alt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" '+
+        'href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[4])+'">🗺️ 지도에서 찾기</a>'+
+    '</div></div>'
+  ).join("");
+}
+
+/* ---------- 오늘의 공룡 ---------- */
+function renderToday(){
+  const all=allDinos(); const d=all[Math.floor(Math.random()*all.length)];
+  document.getElementById("todayBox").innerHTML =
+    '<div class="pic">'+picHTML(d)+'</div>'+
+    '<div class="t-txt"><span class="badge-today">🌟 오늘의 공룡</span>'+
+      '<h3>'+esc(d.emoji||"🦕")+' '+esc(d.ko)+'</h3>'+
+      '<div>'+esc(d.nick||"")+(d.compare?' · '+esc(d.compare):'')+'</div>'+
+      '<button class="btn" style="margin-top:10px" onclick="openModal(\''+d.id+'\')">자세히 보기 →</button></div>';
+}
+
+/* ---------- 퀴즈 ---------- */
+let quizScore=0, quizBest=0;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function newQuiz(){
+  const all=allDinos();
+  const answer=all[Math.floor(Math.random()*all.length)];
+  const pool=all.filter(d=>d.id!==answer.id);
+  const opts=shuffle([answer].concat(shuffle(pool).slice(0,2)));
+  document.getElementById("quizBox").innerHTML =
+    '<div class="q-score">⭐ 점수: '+quizScore+'  ·  🏆 최고: '+quizBest+'</div>'+
+    '<div class="q-img">'+(answer.img?imgTag(answer,""):phHTML(answer.emoji,""))+'</div>'+
+    '<div class="q-feedback" id="qfb">이 공룡의 이름은?</div>'+
+    '<div class="q-opts" id="qopts">'+
+      opts.map(o=>'<button data-id="'+o.id+'" onclick="answerQuiz(this,\''+o.id+'\',\''+answer.id+'\')">'+esc(o.emoji||"🦕")+' '+esc(o.ko)+'</button>').join("")+
+    '</div>';
+}
+function answerQuiz(btn, picked, correct){
+  const opts=document.getElementById("qopts");
+  [].forEach.call(opts.children, b=>b.disabled=true);
+  const fb=document.getElementById("qfb");
+  const ans=findDino(correct);
+  if(picked===correct){
+    btn.classList.add("correct"); quizScore++; if(quizScore>quizBest) quizBest=quizScore;
+    fb.textContent="🎉 정답이에요! 잘했어요!";
+  }else{
+    btn.classList.add("wrong","shake"); quizScore=0;
+    [].forEach.call(opts.children, b=>{ if(b.dataset.id===correct) b.classList.add("correct"); });
+    fb.textContent="아쉬워요! 초록 칸이 정답이에요.";
+  }
+  const next=document.createElement("button");
+  next.className="btn"; next.style.marginTop="14px"; next.textContent="다음 공룡 →";
+  next.onclick=newQuiz; fb.after(next);
+}
+
+/* ---------- 공룡 추가 ---------- */
+let pendingImg=""; // 파일에서 고른 사진(작게 변환된 데이터)
+function previewUrl(){
+  const url=document.getElementById("f_img").value.trim();
+  if(url){ pendingImg=""; setPreview(url); }
+  else setPreview("");
+}
+function setPreview(src){
+  const p=document.getElementById("f_preview");
+  p.innerHTML = src ? '<img src="'+esc(src)+'" alt="" onerror="previewFail()">' : '<div class="ph"><div class="e">🦕</div></div>';
+}
+function previewFail(){ document.getElementById("f_preview").innerHTML='<div class="ph"><div class="e">🦕</div></div>'; }
+function pickFile(ev){
+  const file=ev.target.files&&ev.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onerror=function(){ alert("파일을 읽지 못했어요. 다른 사진을 골라 주세요."); };
+  reader.onload=function(e){
+    const im=new Image();
+    im.onerror=function(){ pendingImg=""; setPreview(""); alert("이 사진을 불러올 수 없어요. 다른 사진을 골라 주세요."); };
+    im.onload=function(){
+      // 너무 큰 사진은 작게 줄여 저장(저장 공간 절약)
+      const max=700; let w=im.width, h=im.height;
+      if(w>max||h>max){ if(w>h){ h=Math.round(h*max/w); w=max; } else { w=Math.round(w*max/h); h=max; } }
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(im,0,0,w,h);
+      pendingImg=c.toDataURL("image/jpeg",0.82);
+      document.getElementById("f_img").value="";
+      setPreview(pendingImg);
+    };
+    im.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function val(id){ return (document.getElementById(id).value||"").trim(); }
+function saveCustom(){
+  const ko=val("f_ko");
+  if(!ko){ alert("공룡 이름을 적어 주세요! 🦕"); document.getElementById("f_ko").focus(); return; }
+  const parts=[];
+  [["f_p1","f_m1"],["f_p2","f_m2"],["f_p3","f_m3"]].forEach(p=>{ const a=val(p[0]),b=val(p[1]); if(a) parts.push([a,b]); });
+  const feats=[val("f_feat1"),val("f_feat2"),val("f_feat3")].filter(Boolean);
+  const img = pendingImg || val("f_img");
+  const period=val("f_period")||"creta";
+  const d={
+    id:"custom_"+Date.now(),
+    ko:ko, en:val("f_en"), emoji:val("f_emoji")||"🦕", img:img,
+    nick:val("f_nick"), diet:val("f_diet")||"plant", period:period,
+    when:(PERIOD[period]?PERIOD[period].label:"옛날 옛적"),
+    sizeM:parseFloat(val("f_size"))||3, sizeText:val("f_sizetext"),
+    parts:parts, meaning:val("f_meaning"), compare:val("f_compare"),
+    features:feats, fun:val("f_fun"), custom:true
+  };
+  const list=getCustom(); list.push(d);
+  if(!lsSet("dino_custom", list)) return;
+  resetForm();
+  renderDex(); renderNames(); renderToday();
+  alert("🎉 '"+ko+"' 공룡을 추가했어요! '공룡 도감'에서 확인해 보세요.");
+  switchView("dex");
+}
+function resetForm(){
+  ["f_ko","f_en","f_emoji","f_img","f_nick","f_size","f_sizetext","f_p1","f_m1","f_p2","f_m2","f_p3","f_m3","f_meaning","f_compare","f_feat1","f_feat2","f_feat3","f_fun"].forEach(id=>{document.getElementById(id).value="";});
+  document.getElementById("f_diet").value="plant"; document.getElementById("f_period").value="creta";
+  pendingImg=""; setPreview("");
+}
+function deleteCustom(id){
+  if(!confirm("이 공룡을 삭제할까요?")) return;
+  let list=getCustom().filter(d=>d.id!==id); lsSet("dino_custom", list);
+  let f=getFavs().filter(x=>x!==id); lsSet("dino_favs", f);
+  closeModal(); renderDex(); renderFavs(); renderNames(); renderToday();
+}
+
+/* ---------- 탭 전환 ---------- */
+function switchView(v){
+  [].forEach.call(document.querySelectorAll("#nav button"), x=>x.classList.toggle("active", x.dataset.view===v));
+  [].forEach.call(document.querySelectorAll(".view"), s=>s.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  if(v==="quiz") newQuiz();
+  if(v==="favs") renderFavs();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById("nav").addEventListener("click",function(e){
+  const b=e.target.closest("button"); if(b) switchView(b.dataset.view);
+});
+document.getElementById("filters").addEventListener("click",function(e){
+  const b=e.target.closest("button"); if(!b) return;
+  curFilter=b.dataset.f;
+  [].forEach.call(this.children, x=>x.classList.toggle("on", x===b));
+  renderDex();
+});
+document.getElementById("search").addEventListener("input",function(){ curSearch=this.value.trim(); renderDex(); });
+
+/* ---------- 시작 ---------- */
+renderDex(); renderNames(); renderPlaces(); renderToday(); renderFavs(); setPreview("");
+if("speechSynthesis" in window){ window.speechSynthesis.onvoiceschanged=function(){}; window.speechSynthesis.getVoices(); }
+</script>
+</body>
+</html>
